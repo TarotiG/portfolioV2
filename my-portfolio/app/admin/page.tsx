@@ -4,6 +4,8 @@ import CertificateForm from '@/components/admin/CertificateForm'
 import ProjectList from '@/components/admin/ProjectList'
 import CertificateList from '@/components/admin/CertificateList'
 
+export const dynamic = 'force-dynamic'
+
 export default async function AdminPage() {
     const [projects, certificates] = await Promise.all([
         prisma.project.findMany({

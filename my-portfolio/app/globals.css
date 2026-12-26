@@ -1,54 +1,139 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --surface-canvas: #f8fafc;
+  --surface-card: #ffffff;
+  --surface-muted: #f1f5f9;
+  --surface-navy: #0f2236;
+  --surface-navy-elevated: #152e47;
+  --ink-primary: #0f172a;
+  --ink-secondary: #334155;
+  --ink-muted: #64748b;
+  --accent-teal: #0f766e;
+  --accent-teal-soft: #e6f4f3;
+  --border-subtle: rgba(15, 23, 42, 0.08);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--surface-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 /* ========================
-   Flip Card
+   Flip Card System
    ======================== */
 .flip-card {
-  perspective: 1000px;
-  height: 480px;
+  perspective: 1200px;
+  height: 455px;
+  cursor: pointer;
+  outline: none;
+}
+
+@media (min-width: 1024px) {
+  .flip-card {
+    height: 495px;
+  }
 }
 
 .flip-card-inner {
   position: relative;
   width: 100%;
   height: 100%;
-  transition: transform 0.6s;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   transform-style: preserve-3d;
+  border-radius: 1rem;
 }
 
-/* Hover versie */
-.flip-card:hover .flip-card-inner {
+.flip-card[data-flipped="true"] .flip-card-inner {
   transform: rotateY(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .flip-card:hover .flip-card-inner {
+    transform: rotateY(180deg);
+  }
+}
+
+.flip-card:focus-visible .flip-card-front,
+.flip-card:focus-visible .flip-card-back {
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.35), 0 18px 36px -14px rgba(15, 23, 42, 0.16);
 }
 
 .flip-card-front,
 .flip-card-back {
   position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   backface-visibility: hidden;
-  border-radius: 0.5rem;
+  -webkit-backface-visibility: hidden;
+  border-radius: 1rem;
+}
+
+.flip-card-front {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 28px -12px rgba(15, 23, 42, 0.1);
 }
 
 .flip-card-back {
   transform: rotateY(180deg);
+  background: linear-gradient(160deg, #152e47 0%, #0f2236 58%, #0b1a2a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 20px 40px -16px rgba(15, 34, 54, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Custom subtle scrollbar on flip card back if needed on very narrow viewports */
+.flip-card-back::-webkit-scrollbar {
+  width: 4px;
+}
+
+.flip-card-back::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .flip-card-inner {
+    transition: transform 0.01ms;
+  }
 }
 
 /* ========================
    Project animaties
    ======================== */
 .project-detail-enter {
-  animation: slideDown 0.4s ease forwards;
+  animation: slideDown 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .project-detail-exit {
-  animation: slideUp 0.3s ease forwards;
+  animation: slideUp 0.25s ease forwards;
 }
 
 @keyframes slideDown {
   from {
     opacity: 0;
-    transform: translateY(-16px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -63,6 +148,6 @@
   }
   to {
     opacity: 0;
-    transform: translateY(-16px);
+    transform: translateY(12px);
   }
 }
