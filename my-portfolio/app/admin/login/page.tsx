@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 
@@ -18,61 +19,98 @@ export default function LoginPage() {
         const result = await signIn('credentials', {
             email: (form.elements.namedItem('email') as HTMLInputElement).value,
             password: (form.elements.namedItem('password') as HTMLInputElement).value,
-            redirect: true,
+            redirect: false,
         })
 
         setLoading(false)
 
-        // @ts-ignore
         if (!result || result.error) {
-            setError('Ongeldige inloggegevens')
+            setError('Ongeldige inloggegevens. Controleer je e-mail en wachtwoord.')
             return
         }
 
-        router.refresh()           // ← sessie opfrissen
         router.push('/admin')
+        router.refresh()
     }
 
     return (
-        <div className="min-h-screen bg-gray-950 flex items-center justify-center">
-            <div className="bg-gray-900 p-8 rounded-lg w-full max-w-sm">
-                <h1 className="text-2xl font-bold text-white mb-6 text-center">
-                    Admin inloggen
-                </h1>
+        <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-6 py-12">
+            <div className="w-full max-w-md">
+                <div className="text-center mb-8">
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#0F2236] font-mono text-sm font-bold text-white shadow-sm mb-4">
+                        TG
+                    </span>
+                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-teal-700 mb-1.5">
+                        Portfolio Beheer
+                    </p>
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                        Admin inloggen
+                    </h1>
+                </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div>
-                        <label className="block text-sm text-gray-400 mb-1">Email</label>
-                        <input
-                            name="email"
-                            type="email"
-                            required
-                            className="w-full bg-gray-800 text-white rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                    </div>
+                <div className="rounded-2xl bg-white border border-slate-200/90 p-7 sm:p-8 shadow-[0_14px_34px_-18px_rgba(15,23,42,0.14)]">
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                        <div>
+                            <label
+                                htmlFor="admin-email"
+                                className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5"
+                            >
+                                E-mailadres
+                            </label>
+                            <input
+                                id="admin-email"
+                                name="email"
+                                type="email"
+                                required
+                                autoComplete="email"
+                                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-700/25 focus:border-teal-700 transition"
+                            />
+                        </div>
 
-                    <div>
-                        <label className="block text-sm text-gray-400 mb-1">Wachtwoord</label>
-                        <input
-                            name="password"
-                            type="password"
-                            required
-                            className="w-full bg-gray-800 text-white rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        />
-                    </div>
+                        <div>
+                            <label
+                                htmlFor="admin-password"
+                                className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5"
+                            >
+                                Wachtwoord
+                            </label>
+                            <input
+                                id="admin-password"
+                                name="password"
+                                type="password"
+                                required
+                                autoComplete="current-password"
+                                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-700/25 focus:border-teal-700 transition"
+                            />
+                        </div>
 
-                    {error && (
-                        <p className="text-red-400 text-sm text-center">{error}</p>
-                    )}
+                        {error && (
+                            <p
+                                role="alert"
+                                className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
+                            >
+                                {error}
+                            </p>
+                        )}
 
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium py-2 px-4 rounded transition"
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="w-full rounded-xl bg-[#0F2236] hover:bg-[#17324e] disabled:opacity-50 py-3 px-4 text-sm font-semibold text-white shadow-xs transition cursor-pointer"
+                        >
+                            {loading ? 'Inloggen...' : 'Inloggen'}
+                        </button>
+                    </form>
+                </div>
+
+                <div className="text-center mt-6">
+                    <Link
+                        href="/"
+                        className="text-xs font-medium text-slate-500 hover:text-slate-900 transition"
                     >
-                        {loading ? 'Inloggen...' : 'Inloggen'}
-                    </button>
-                </form>
+                        ← Terug naar portfolio
+                    </Link>
+                </div>
             </div>
         </div>
     )

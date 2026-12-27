@@ -5,83 +5,133 @@ import { addCertificate } from '@/app/admin/actions'
 
 export default function CertificateForm() {
     const [loading, setLoading] = useState(false)
-    const [success, setSuccess] = useState(false)
+    const [feedback, setFeedback] = useState<{
+        type: 'success' | 'error'
+        text: string
+    } | null>(null)
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault()
         setLoading(true)
+        setFeedback(null)
 
-        const formData = new FormData(e.currentTarget)
-        await addCertificate(formData)
-
-        setLoading(false)
-        setSuccess(true)
-        e.currentTarget.reset()
-        setTimeout(() => setSuccess(false), 3000)
+        const form = e.currentTarget
+        try {
+            const formData = new FormData(form)
+            await addCertificate(formData)
+            form.reset()
+            setFeedback({
+                type: 'success',
+                text: 'Certificaat succesvol toegevoegd!',
+            })
+        } catch (err) {
+            setFeedback({
+                type: 'error',
+                text:
+                    err instanceof Error
+                        ? err.message
+                        : 'Certificaat opslaan mislukt.',
+            })
+        } finally {
+            setLoading(false)
+        }
     }
 
-    return (
-        <form onSubmit={handleSubmit} className="bg-gray-900 p-6 rounded-lg mb-8 space-y-4">
-            <h3 className="text-lg font-semibold text-white">Nieuw certificaat toevoegen</h3>
+    const inputClass =
+        'w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-700/25 focus:border-teal-700 transition'
+    const labelClass =
+        'block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5'
 
-            {/* Naam */}
-            <div>
-                <label className="block text-sm text-gray-400 mb-1">Naam</label>
-                <input
-                    name="name"
-                    required
-                    className="w-full bg-gray-800 text-white rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
+    return (
+        <form
+            onSubmit={handleSubmit}
+            className="rounded-2xl bg-white border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-5 mb-6"
+        >
+            <div className="pb-4 border-b border-slate-100">
+                <h3 className="text-base font-bold text-slate-900">
+                    Nieuw certificaat toevoegen
+                </h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                    Upload een afbeelding of PDF van een behaald certificaat.
+                </p>
             </div>
 
-            {/* Beschrijving */}
+            <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                    <label htmlFor="cert-name" className={labelClass}>
+                        Naam
+                    </label>
+                    <input
+                        id="cert-name"
+                        name="name"
+                        required
+                        className={inputClass}
+                    />
+                </div>
+
+                <div>
+                    <label htmlFor="cert-date" className={labelClass}>
+                        Datum behaald
+                    </label>
+                    <input
+                        id="cert-date"
+                        name="issueDate"
+                        type="date"
+                        required
+                        className={inputClass}
+                    />
+                </div>
+            </div>
+
             <div>
-                <label className="block text-sm text-gray-400 mb-1">Beschrijving</label>
+                <label htmlFor="cert-desc" className={labelClass}>
+                    Beschrijving
+                </label>
                 <textarea
+                    id="cert-desc"
                     name="description"
                     required
                     rows={3}
-                    className="w-full bg-gray-800 text-white rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={inputClass}
                 />
             </div>
 
-            {/* Datum */}
             <div>
-                <label className="block text-sm text-gray-400 mb-1">Datum behaald</label>
-                <input
-                    name="issueDate"
-                    type="date"
-                    required
-                    className="w-full bg-gray-800 text-white rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-            </div>
-
-            {/* Bestand */}
-            <div>
-                <label className="block text-sm text-gray-400 mb-1">
+                <label htmlFor="cert-file" className={labelClass}>
                     Certificaat bestand (afbeelding of PDF)
                 </label>
                 <input
+                    id="cert-file"
                     name="file"
                     type="file"
                     required
                     accept="image/*,application/pdf"
-                    className="w-full bg-gray-800 text-white rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:bg-blue-600 file:text-white file:text-sm"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 file:mr-4 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:bg-[#0F2236] file:text-white file:text-xs file:font-semibold file:cursor-pointer"
                 />
             </div>
 
-            {/* Submit */}
-            <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium py-2 px-4 rounded transition"
-            >
-                {loading ? 'Opslaan...' : 'Certificaat toevoegen'}
-            </button>
-
-            {success && (
-                <p className="text-green-400 text-sm text-center">✓ Certificaat succesvol toegevoegd!</p>
+            {feedback && (
+                <p
+                    role="status"
+                    className={`rounded-xl px-4 py-2.5 text-xs font-medium border ${
+                        feedback.type === 'success'
+                            ? 'bg-teal-50 border-teal-200 text-teal-900'
+                            : 'bg-red-50 border-red-200 text-red-700'
+                    }`}
+                >
+                    {feedback.text}
+                </p>
             )}
+
+            <div className="flex justify-end">
+                <button
+                    type="submit"
+                    disabled={loading}
+                    className="rounded-xl bg-[#0F2236] hover:bg-[#17324e] disabled:opacity-50 px-6 py-2.5 text-sm font-semibold text-white transition cursor-pointer"
+                >
+                    {loading ? 'Opslaan...' : 'Certificaat toevoegen'}
+                </button>
+            </div>
         </form>
     )
 }

@@ -1,15 +1,31 @@
 'use client'
 
+import { useState } from 'react'
 import { deleteCertificate } from '@/app/admin/actions'
-import type { Certificate } from '@prisma/client'
+import type { PortfolioCertificate } from '@/types'
 
 type Props = {
-    certificates: Certificate[]
+    certificates: PortfolioCertificate[]
 }
 
 export default function CertificateList({ certificates }: Props) {
+    const [deletingId, setDeletingId] = useState<string | null>(null)
+
     if (certificates.length === 0) {
-        return <p className="text-gray-500 text-sm">Nog geen certificaten toegevoegd.</p>
+        return (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">
+                Nog geen certificaten toegevoegd.
+            </div>
+        )
+    }
+
+    async function handleDelete(id: string) {
+        setDeletingId(id)
+        try {
+            await deleteCertificate(id)
+        } finally {
+            setDeletingId(null)
+        }
     }
 
     return (
@@ -17,20 +33,28 @@ export default function CertificateList({ certificates }: Props) {
             {certificates.map((cert) => (
                 <div
                     key={cert.id}
-                    className="bg-gray-900 p-4 rounded-lg flex justify-between items-start"
+                    className="rounded-2xl bg-white border border-slate-200/90 p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
                 >
-                    <div>
-                        <h4 className="font-semibold text-white">{cert.name}</h4>
-                        <p className="text-gray-400 text-sm">{cert.description}</p>
-                        <p className="text-gray-500 text-xs mt-1">
-                            {new Date(cert.issueDate).toLocaleDateString('nl-NL')}
+                    <div className="space-y-1">
+                        <h4 className="font-bold text-slate-900 text-sm">{cert.name}</h4>
+                        <p className="text-xs text-slate-600 leading-relaxed">
+                            {cert.description}
+                        </p>
+                        <p className="font-mono text-[11px] text-teal-700 pt-1">
+                            {new Date(cert.issueDate).toLocaleDateString('nl-NL', {
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric',
+                            })}
                         </p>
                     </div>
                     <button
-                        onClick={() => deleteCertificate(cert.id)}
-                        className="text-red-400 hover:text-red-300 text-sm ml-4 shrink-0 transition"
+                        type="button"
+                        disabled={deletingId === cert.id}
+                        onClick={() => handleDelete(cert.id)}
+                        className="self-start rounded-lg border border-red-200 bg-white hover:bg-red-50 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition cursor-pointer shrink-0"
                     >
-                        Verwijderen
+                        {deletingId === cert.id ? 'Bezig...' : 'Verwijderen'}
                     </button>
                 </div>
             ))}

@@ -1,4 +1,13 @@
-export default function Contact() {
+import { DEFAULT_SITE_CONTENT } from '@/lib/site-defaults'
+
+type Props = {
+    description?: string
+}
+
+export default function Contact({ description }: Props) {
+    const contactText =
+        description?.trim() || DEFAULT_SITE_CONTENT.contactDescription
+
     return (
         <section id="contact" className="py-24 bg-white border-t border-slate-200/70 scroll-mt-16">
             <div className="max-w-5xl mx-auto px-6">
@@ -11,8 +20,8 @@ export default function Contact() {
                             <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-white mb-4">
                                 Laten we samenwerken
                             </h2>
-                            <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-xl">
-                                Op zoek naar versterking voor Test Automation Strategy, Agentic Testing met GenAI, API/Contract Testing of CI/CD? Stuur me gerust een bericht.
+                            <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-xl whitespace-pre-line">
+                                {contactText}
                             </p>
                         </div>
 
