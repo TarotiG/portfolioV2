@@ -9,6 +9,7 @@ config({ path: resolve(process.cwd(), '.env.local') })
 const hash = "$2b$10$NPeYqfEyihQg0P470khAPeYzAWxh0UlhSnKTPZ/dD.JejAiZFBIzq";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+    trustHost: true,
     providers: [
         Credentials({
             credentials: {

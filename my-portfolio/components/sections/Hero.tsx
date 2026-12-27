@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { DEFAULT_SITE_CONTENT } from '@/lib/site-defaults'
 
 const pillars = [
     { index: '01', title: 'Test Strategy & SDLC' },
@@ -7,7 +8,13 @@ const pillars = [
     { index: '04', title: 'CI/CD & Cloud Native' },
 ]
 
-export default function Hero() {
+type Props = {
+    description?: string
+}
+
+export default function Hero({ description }: Props) {
+    const heroText = description?.trim() || DEFAULT_SITE_CONTENT.heroDescription
+
     return (
         <section
             id="top"
@@ -25,16 +32,8 @@ export default function Hero() {
                             Hi, ik ben Tyron Gysbertha.
                         </h1>
 
-                        <p className="text-lg sm:text-xl text-slate-600 leading-relaxed max-w-2xl mb-9">
-                            Ik help teams schaalbare, kwalitatieve software te leveren — door{' '}
-                            <span className="text-slate-900 font-medium">
-                                Test Automation Strategy
-                            </span>{' '}
-                            en een Test-Driven SDLC te combineren met{' '}
-                            <span className="text-slate-900 font-medium">
-                                GenAI &amp; Agentic Test Frameworks
-                            </span>
-                            , API &amp; Contract Testing en moderne CI/CD-pipelines.
+                        <p className="text-lg sm:text-xl text-slate-600 leading-relaxed max-w-2xl mb-9 whitespace-pre-line">
+                            {heroText}
                         </p>
 
                         <div className="flex flex-wrap items-center gap-3.5">

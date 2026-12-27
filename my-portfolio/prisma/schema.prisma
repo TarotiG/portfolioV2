@@ -7,15 +7,18 @@ datasource db {
 }
 
 model Project {
-  id            String       @id @default(uuid())
-  name          String
-  description   String
-  function      String
-  startDate     DateTime
-  endDate       DateTime?
-  personalProject Boolean   @default(false)
-  technologies  Technology[]
-  createdAt     DateTime     @default(now())
+  id              String       @id @default(uuid())
+  name            String
+  description     String
+  function        String
+  startDate       DateTime
+  endDate         DateTime?
+  personalProject Boolean      @default(false)
+  demoUrl         String?
+  demoTitle       String?
+  demoDescription String?
+  technologies    Technology[]
+  createdAt       DateTime     @default(now())
 }
 
 model Technology {
@@ -40,4 +43,11 @@ model AboutMe {
   id          String   @id @default(uuid())
   description String
   createdAt   DateTime @default(now())
+}
+
+model SiteContent {
+  id                 String   @id @default("default")
+  heroDescription    String
+  contactDescription String
+  updatedAt          DateTime @updatedAt
 }

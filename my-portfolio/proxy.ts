@@ -2,7 +2,7 @@ import { auth } from '@/auth'
 import { NextResponse } from 'next/server'
 
 export default auth((req) => {
-    const isLoggedIn = !!req.auth
+    const isLoggedIn = Boolean(req.auth?.user)
     const isAdminRoute = req.nextUrl.pathname.startsWith('/admin')
     const isLoginPage = req.nextUrl.pathname === '/admin/login'
 
