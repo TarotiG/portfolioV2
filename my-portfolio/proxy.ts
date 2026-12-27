@@ -4,13 +4,15 @@ import { NextResponse } from 'next/server'
 export default auth((req) => {
     const isLoggedIn = Boolean(req.auth?.user)
     const isAdminRoute = req.nextUrl.pathname.startsWith('/admin')
-    const isLoginPage = req.nextUrl.pathname === '/admin/login'
+    const isPublicAdminPage =
+        req.nextUrl.pathname === '/admin/login' ||
+        req.nextUrl.pathname === '/admin/reset-password'
 
-    if (isAdminRoute && !isLoginPage && !isLoggedIn) {
+    if (isAdminRoute && !isPublicAdminPage && !isLoggedIn) {
         return NextResponse.redirect(new URL('/admin/login', req.url))
     }
 
-    if (isLoginPage && isLoggedIn) {
+    if (isPublicAdminPage && isLoggedIn) {
         return NextResponse.redirect(new URL('/admin', req.url))
     }
 })

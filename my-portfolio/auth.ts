@@ -2,11 +2,10 @@ import NextAuth from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 import bcrypt from 'bcryptjs'
 import { config } from 'dotenv'
-import { resolve } from "path";
+import { resolve } from 'path'
+import { getActiveAdminPasswordHash } from '@/lib/admin-auth'
 
 config({ path: resolve(process.cwd(), '.env.local') })
-
-const hash = "$2b$10$NPeYqfEyihQg0P470khAPeYzAWxh0UlhSnKTPZ/dD.JejAiZFBIzq";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
     trustHost: true,
@@ -17,19 +16,29 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 password: { label: 'Wachtwoord', type: 'password' },
             },
             async authorize(credentials) {
+                const submittedEmail =
+                    typeof credentials?.email === 'string'
+                        ? credentials.email.trim().toLowerCase()
+                        : ''
+                const submittedPassword =
+                    typeof credentials?.password === 'string'
+                        ? credentials.password
+                        : ''
 
-                if (!credentials?.email || !credentials?.password) return null
+                if (!submittedEmail || !submittedPassword) return null
 
-                const emailMatch = credentials.email === process.env.AUTH_EMAIL
-                console.log(emailMatch);
+                const expectedEmail = process.env.AUTH_EMAIL?.trim().toLowerCase()
+                if (!expectedEmail || submittedEmail !== expectedEmail) {
+                    return null
+                }
+
+                const activeHash = await getActiveAdminPasswordHash()
                 const passwordMatch = await bcrypt.compare(
-                    credentials.password as string,
-                    hash!
-                );
-                console.log(process.env.AUTH_WACHTWOORD_HASH);
-                console.log(passwordMatch);
+                    submittedPassword,
+                    activeHash
+                )
 
-                if (emailMatch && passwordMatch) {
+                if (passwordMatch) {
                     return { id: '1', email: process.env.AUTH_EMAIL, name: 'Admin' }
                 }
 
