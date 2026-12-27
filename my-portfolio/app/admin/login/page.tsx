@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
@@ -8,7 +8,25 @@ import { useRouter } from 'next/navigation'
 export default function LoginPage() {
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
+    const [showResetLink, setShowResetLink] = useState(false)
     const router = useRouter()
+
+    useEffect(() => {
+        let active = true
+        fetch('/api/admin/reset-password', { cache: 'no-store' })
+            .then((res) => (res.ok ? res.json() : null))
+            .then((data: { resetUsed?: boolean } | null) => {
+                if (active && data && !data.resetUsed) {
+                    setShowResetLink(true)
+                }
+            })
+            .catch(() => {
+                // Keep reset link hidden if status cannot be checked
+            })
+        return () => {
+            active = false
+        }
+    }, [])
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault()
@@ -101,6 +119,17 @@ export default function LoginPage() {
                             {loading ? 'Inloggen...' : 'Inloggen'}
                         </button>
                     </form>
+
+                    {showResetLink && (
+                        <div className="mt-5 pt-4 border-t border-slate-100 text-center">
+                            <Link
+                                href="/admin/reset-password"
+                                className="text-xs font-semibold text-teal-800 hover:text-teal-900 transition"
+                            >
+                                Wachtwoord vergeten? Eenmalig resetten →
+                            </Link>
+                        </div>
+                    )}
                 </div>
 
                 <div className="text-center mt-6">

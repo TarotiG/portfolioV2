@@ -51,3 +51,10 @@ model SiteContent {
   contactDescription String
   updatedAt          DateTime @updatedAt
 }
+
+model AdminCredential {
+  id           String   @id @default("default")
+  passwordHash String
+  resetUsed    Boolean  @default(false)
+  updatedAt    DateTime @updatedAt
+}
